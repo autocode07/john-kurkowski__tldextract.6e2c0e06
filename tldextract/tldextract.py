@@ -111,7 +111,7 @@ class ExtractResult(NamedTuple):
         return ""
 
     @property
-    def ipv4(self) -> str:
+    def ipv4(self) ->str:
         """
         Returns the ipv4 if that is what the presented domain/url is
 
@@ -122,9 +122,30 @@ class ExtractResult(NamedTuple):
         >>> extract('http://256.1.1.1').ipv4
         ''
         """
-        if not (self.suffix or self.subdomain) and IP_RE.match(self.domain):
-            return self.domain
-        return ""
+        if not self.domain:
+            return ""
+    
+        # Check if domain looks like an IPv4 address
+        parts = self.domain.split('.')
+    
+        # IPv4 must have exactly 4 parts
+        if len(parts) != 4:
+            return ""
+    
+        # Each part must be a valid integer between 0 and 255
+        try:
+            for part in parts:
+                # Check for leading zeros (except for "0" itself)
+                if len(part) > 1 and part[0] == '0':
+                    return ""
+            
+                num = int(part)
+                if num < 0 or num > 255:
+                    return ""
+        except ValueError:
+            return ""
+    
+        return self.domain
 
 
 class TLDExtract:
